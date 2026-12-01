@@ -1,0 +1,622 @@
+{
+  "name": "order logs",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -272,
+        -96
+      ],
+      "id": "ffc07581-d3e8-4cb1-852e-2bfe17a48f5e",
+      "name": "Telegram Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Hi! 👋 Lindsayy order logger.\n\nI-type dito ang order ng customer sa format na ito:\nName, Kilo, Service, Address\n\nExample: Juan, 5, wash-dry-fold, Blk 2 Lot 5 subdivision or village\n\nI-save ko agad sa sheet at i-send ko ang Order No. 🧺",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        -208
+      ],
+      "id": "7de33239-3513-4094-ae20-fc8d3abb8ff4",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "12ef5ed8-74ac-4346-b1c0-c03f5f600ac0",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -128,
+        -96
+      ],
+      "id": "5257aff3-7a6a-4e39-9495-5954de7bc9df",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2d3f87c-e664-4fb3-9dcc-3b0f731fe97b",
+              "name": "name",
+              "value": "={{ $json.message.text.split(',')[0].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "f98e1168-6a9e-425d-aafc-543aff611806",
+              "name": "kilo",
+              "value": "={{ $json.message.text.split(',')[1].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "78cee6b2-3f4c-4720-9da0-3bcfcddc0c4b",
+              "name": "service",
+              "value": "={{ $json.message.text.split(',')[2].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "60a033e8-c756-4867-b06f-2e40fc998010",
+              "name": "address",
+              "value": "={{ $json.message.text.split(',').slice(3).join(',').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a6d3536d-e213-455f-afb1-6de5c7832551",
+              "name": "Chat ID",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        0,
+        192
+      ],
+      "id": "c6cc95e2-52f3-4fa7-97f2-45f5a4c64282",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Order No": "={{ $json.orderNo }}",
+            "Date": "={{ $json.date }}",
+            "Name": "={{ $json.name }}",
+            "Kilo": "={{ $json.kilo }}",
+            "Service": "={{ $json.service }}",
+            "Address": "={{ $json.address }}",
+            "Price": "={{ $json.price }}",
+            "Status": "Received",
+            "Chat ID": "={{ $json['Chat ID'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order No",
+              "displayName": "Order No",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kilo",
+              "displayName": "Kilo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service",
+              "displayName": "Service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Price",
+              "displayName": "Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Chat ID",
+              "displayName": "Chat ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        176
+      ],
+      "id": "f80b4e0d-999c-47d9-9c7a-9f8b0fc10848",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=📝 New Order Logged\n\nOrder No: {{ $json['Order No'] }}\nName: {{ $json.Name }}\nKilo: {{ $json.Kilo }}\nService: {{ $json.Service }}\nTotal: ₱{{ $json.Price }}\nAddress: {{ $json.Address }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        96
+      ],
+      "id": "be4a324c-f3b7-4424-ba29-5bc71297c65b",
+      "name": "Send a text message1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "23daca5d-6b38-4382-a59e-0f613aa1b040",
+              "name": "orderNo",
+              "value": "=LDY-{{ $now.toFormat('MMdd') }}-{{ String($('Telegram Trigger').item.json.update_id).slice(-4) }}",
+              "type": "string"
+            },
+            {
+              "id": "f3c51197-09d0-4c11-a597-996dee5542d9",
+              "name": "date",
+              "value": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "54c78580-dc71-4586-b19b-9c998bccaa24",
+              "name": "price",
+              "value": "={{ Number($json.kilo) * 300 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        192,
+        224
+      ],
+      "id": "94d1df49-da09-4f9b-a311-33244d84026c",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "411f9aae-dec0-4243-bf08-dbe51997b7fb",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/report",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -192,
+        128
+      ],
+      "id": "ac6c62ad-8015-4289-bba8-012fa1c1c1bd",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        96,
+        32
+      ],
+      "id": "d1c5c5a9-8b32-469c-936f-5d5b51d61cb7",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=📊 Monthly Report (so far): {{ $('Code in JavaScript').item.json.month }}\nAs of: {{ $('Code in JavaScript').item.json.asOf }}\n\nOrders: {{ $('Code in JavaScript').item.json.orders }}\nTotal kilos: {{ $('Code in JavaScript').item.json.kilos }}\nTotal sales: ₱{{ $('Code in JavaScript').item.json.sales }}\nAverage per order: ₱{{ $('Code in JavaScript').item.json.avg }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "5d29e958-2d16-4c95-a7cd-df4bf9cc040a",
+      "name": "Send a text message2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const month = $now.toFormat('yyyy-MM');\nconst monthName = $now.toFormat('LLLL yyyy');\nconst today = $now.toFormat('yyyy-MM-dd');\nconst num = v => Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 0;\n\nconst rows = $input.all()\n  .map(i => i.json)\n  .filter(r => String(r.Date ?? '').trim().startsWith(month));\n\nconst sales = rows.reduce((s, r) => s + num(r.Price), 0);\n\nreturn [{ json: {\n  month: monthName,\n  asOf: today,\n  orders: rows.length,\n  kilos: rows.reduce((s, r) => s + num(r.Kilo), 0),\n  sales,\n  avg: rows.length ? Math.round(sales / rows.length) : 0\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        0
+      ],
+      "id": "1c992135-9ed3-46ee-99ac-8f03953a6c8d",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "fe35f23d-b656-4e2d-869f-4797e1d4903a",
+      "name": "Get row(s) in sheet1",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const o = $('Edit Fields1').first().json;\nconst norm = v => String(v ?? '').trim().toLowerCase();\n\nconst recent = $input.all().slice(-3);\n\nconst duplicate = recent.some(i => {\n  const r = i.json;\n  return String(r.Date ?? '').trim() === o.date\n    && norm(r.Name) === norm(o.name)\n    && Number(r.Kilo) === Number(o.kilo)\n    && norm(r.Address) === norm(o.address);\n});\n\nreturn [{ json: { ...o, duplicate } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        160
+      ],
+      "id": "f1efaca8-082c-4292-8791-927d3f711e89",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5e915fe7-ce28-4a8d-af0f-1521d3f958bd",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        80
+      ],
+      "id": "2b355a91-a9d5-452b-ae1b-1a0baec3cda5",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "⚠️ Mukhang duplicate ito, hindi na-save",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        -48
+      ],
+      "id": "eaa78763-928c-4b29-802f-57da9e2233c8",
+      "name": "Send a text message3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}
